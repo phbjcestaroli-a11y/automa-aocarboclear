@@ -1,0 +1,30 @@
+# Secrets and local environment
+.env
+.env.*
+!.env.example
+**/.env
+**/.env.*
+!**/.env.example
+
+# Dependencies and generated files
+node_modules/
+__pycache__/
+*.py[cod]
+.tmp/
+backend/.tmp/
+
+# Local OS/editor metadata
+.DS_Store
+.claude/settings.local.json
+.agents/
+.claude/
+
+# Test evidence and local reports
+qa_report.json
+qa_*.png
+playwright-report/
+test-results/
+
+# Local reference material (may contain business data)
+*.pdf
+*.xls

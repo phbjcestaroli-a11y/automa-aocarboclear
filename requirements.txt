@@ -1,0 +1,2 @@
+# Required only for backend/database/run_migration.py
+pg8000

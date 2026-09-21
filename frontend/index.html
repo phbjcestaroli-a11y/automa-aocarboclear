@@ -1,0 +1,333 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CARBO CLEAR — Módulo de Fornecedores</title>
+  <meta name="description" content="Plataforma interna CARBO CLEAR para pesquisa e ranqueamento de fornecedores de EPI e peças industriais." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+<!-- ════════════════════════════════════════════
+     TELA DE LOGIN
+════════════════════════════════════════════ -->
+<div id="authScreen" class="auth-screen">
+  <div class="auth-card">
+
+    <!-- Logo / Brand -->
+    <div class="auth-brand">
+      <div class="auth-logo">
+        <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M12 2L2 7l10 5 10-5-10-5z"/>
+          <path d="M2 17l10 5 10-5"/>
+          <path d="M2 12l10 5 10-5"/>
+        </svg>
+      </div>
+      <div>
+        <h1 class="auth-title">CARBO CLEAR</h1>
+        <p class="auth-subtitle">Módulo de Fornecedores</p>
+      </div>
+    </div>
+
+    <!-- Form de login -->
+    <form id="loginForm" onsubmit="handleLogin(event)" autocomplete="off">
+      <div class="form-group">
+        <label class="form-label" for="loginEmail">E-mail</label>
+        <input
+          id="loginEmail"
+          type="email"
+          class="form-input"
+          placeholder="seu@email.com.br"
+          required
+          autocomplete="username"
+        />
+      </div>
+      <div class="form-group">
+        <label class="form-label" for="loginPassword">Senha</label>
+        <input
+          id="loginPassword"
+          type="password"
+          class="form-input"
+          placeholder="••••••••"
+          required
+          autocomplete="current-password"
+        />
+      </div>
+
+      <!-- Mensagem de erro inline -->
+      <div id="loginError" class="login-error" style="display:none;"></div>
+
+      <button id="btnLogin" type="submit" class="btn-primary btn-full">
+        Entrar no Sistema
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+          <line x1="5" y1="12" x2="19" y2="12"></line>
+          <polyline points="12 5 19 12 12 19"></polyline>
+        </svg>
+      </button>
+    </form>
+
+    <!-- Acesso DEMO -->
+    <div class="auth-divider"><span>ou</span></div>
+    <button class="btn-demo" onclick="enterDemoMode()">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <circle cx="12" cy="12" r="10"/>
+        <line x1="12" y1="8" x2="12" y2="12"/>
+        <line x1="12" y1="16" x2="12.01" y2="16"/>
+      </svg>
+      Acesso de Demonstração
+    </button>
+
+    <p class="auth-footer">Uso interno · CARBO CLEAR © 2026</p>
+  </div>
+</div>
+
+
+<!-- ════════════════════════════════════════════
+     DASHBOARD PRINCIPAL
+════════════════════════════════════════════ -->
+<div id="dashboardScreen" class="dashboard-screen" style="display:none;">
+
+  <!-- ── Sidebar ── -->
+  <aside class="sidebar">
+    <div class="sidebar-brand">
+      <div class="sidebar-logo">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M12 2L2 7l10 5 10-5-10-5z"/>
+          <path d="M2 17l10 5 10-5"/>
+          <path d="M2 12l10 5 10-5"/>
+        </svg>
+      </div>
+      <div>
+        <span class="sidebar-name">CARBO CLEAR</span>
+        <span class="sidebar-module">Fornecedores</span>
+      </div>
+    </div>
+
+    <nav class="sidebar-nav">
+      <button class="nav-item active" onclick="showTab('mapping')">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/>
+        </svg>
+        Buscar Fornecedores
+      </button>
+      <button class="nav-item" onclick="showTab('products')">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+          <polyline points="14 2 14 8 20 8"/>
+          <line x1="16" y1="13" x2="8" y2="13"/>
+          <line x1="16" y1="17" x2="8" y2="17"/>
+          <polyline points="10 9 9 9 8 9"/>
+        </svg>
+        Catálogo de Produtos
+      </button>
+    </nav>
+
+    <div class="sidebar-footer">
+      <div class="user-badge">
+        <div class="user-avatar">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/>
+            <circle cx="12" cy="7" r="4"/>
+          </svg>
+        </div>
+        <span id="userEmailBadge" class="user-email">usuário</span>
+      </div>
+      <button class="btn-logout" onclick="handleLogout()" title="Sair">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/>
+          <polyline points="16 17 21 12 16 7"/>
+          <line x1="21" y1="12" x2="9" y2="12"/>
+        </svg>
+      </button>
+    </div>
+  </aside>
+
+  <!-- ── Conteúdo principal ── -->
+  <main class="main-content">
+
+    <!-- ─── PAINEL: BUSCA DE FORNECEDORES ─── -->
+    <section id="panelMapping" class="panel active">
+
+      <!-- Header do painel -->
+      <div class="panel-header">
+        <div>
+          <h2 class="panel-title">Buscar Fornecedores</h2>
+          <p class="panel-desc">Selecione produtos do catálogo e encontre os melhores fornecedores com menor preço</p>
+        </div>
+      </div>
+
+      <!-- Seletor de produtos do catálogo -->
+      <div class="catalog-selector-card">
+        <div class="catalog-search-row">
+          <div class="catalog-search-wrap">
+            <svg class="catalog-search-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/>
+            </svg>
+            <input
+              id="catalogSearchInput"
+              class="catalog-search-input"
+              type="text"
+              placeholder="Digite para buscar no catálogo de 935 produtos..."
+              autocomplete="off"
+              oninput="onCatalogSearch()"
+              onfocus="onCatalogFocus()"
+            />
+            <button id="catalogSearchClear" class="catalog-clear-btn" onclick="clearCatalogSearch()" style="display:none;">✕</button>
+          </div>
+        </div>
+
+        <!-- Dropdown de sugestões -->
+        <div id="catalogDropdown" class="catalog-dropdown" style="display:none;"></div>
+
+        <!-- Chips dos produtos selecionados -->
+        <div id="selectedChipsArea" class="chips-area" style="display:none;">
+          <div class="chips-header">
+            <span id="chipsCount" class="chips-count">0 produto(s) selecionado(s)</span>
+            <button class="chips-clear-all" onclick="clearAllChips()">Limpar tudo</button>
+          </div>
+          <div id="chipsContainer" class="chips-container"></div>
+        </div>
+
+        <!-- Botão de busca -->
+        <div class="catalog-actions">
+          <button id="btnSearch" class="btn-primary btn-search" onclick="handleMultiSearch()">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/>
+            </svg>
+            Buscar Fornecedores
+          </button>
+        </div>
+      </div>
+
+      <!-- Status de scraping -->
+      <div id="scrapingStatus" class="scraping-status" style="display:none;"></div>
+
+      <!-- Progress multi-produto -->
+      <div id="multiProductProgress" class="multi-progress" style="display:none;"></div>
+
+      <!-- Título da seção de resultados -->
+      <div id="sectionTitle" class="section-title" style="display:none;"></div>
+
+      <!-- Grid de resultados -->
+      <div id="suppliersGrid" class="suppliers-grid"></div>
+
+    </section>
+
+
+    <!-- ─── PAINEL: CATÁLOGO DE PRODUTOS ─── -->
+    <section id="panelProducts" class="panel" style="display:none;">
+
+      <div class="panel-header">
+        <div>
+          <h2 class="panel-title">Catálogo de Produtos</h2>
+          <p class="panel-desc">Gerencie os itens de pesquisa — importados da planilha CARBO CLEAR</p>
+        </div>
+        <div class="panel-actions">
+          <button class="btn-secondary" onclick="loadProductsTable()">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/>
+            </svg>
+            Atualizar
+          </button>
+          <button class="btn-primary" onclick="openAddProductModal()">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/>
+            </svg>
+            Adicionar Produto
+          </button>
+        </div>
+      </div>
+
+      <!-- Barra de busca da tabela -->
+      <div class="table-search-wrap">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/>
+        </svg>
+        <input id="tableSearchInput" type="text" class="table-search-input" placeholder="Filtrar produtos..." oninput="filterProductsTable()" />
+        <span id="selectedCount" class="selected-count" style="display:none;"></span>
+      </div>
+
+      <!-- Tabela -->
+      <div class="table-wrapper">
+        <table class="products-table">
+          <thead>
+            <tr>
+              <th><input type="checkbox" id="checkAll" onchange="toggleCheckAll()" /></th>
+              <th>#</th>
+              <th>Nome do Produto</th>
+              <th>Preço Ref.</th>
+              <th>Origem</th>
+              <th>Ações</th>
+            </tr>
+          </thead>
+          <tbody id="productsTableBody">
+            <tr>
+              <td colspan="6" class="table-loading">
+                <div class="spinner-small"></div> Carregando catálogo...
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <!-- Ações em lote -->
+      <div id="batchActions" class="batch-actions" style="display:none;">
+        <span id="batchCount"></span>
+        <button class="btn-danger-sm" onclick="deleteSelectedProducts()">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14H6L5 6"/>
+          </svg>
+          Remover selecionados
+        </button>
+      </div>
+
+    </section>
+
+  </main>
+</div>
+
+
+<!-- ════════════════════════════════════════════
+     MODAL: Adicionar Produto
+════════════════════════════════════════════ -->
+<div id="addProductModal" class="modal-overlay" style="display:none;" onclick="closeAddProductModal(event)">
+  <div class="modal-card">
+    <div class="modal-header">
+      <h3>Adicionar Produto</h3>
+      <button class="modal-close" onclick="closeAddProductModal()">✕</button>
+    </div>
+    <div class="modal-body">
+      <label class="form-label">Nome do produto</label>
+      <input id="newProductName" type="text" class="form-input" placeholder="Ex: Botina de segurança bico composite" />
+      <label class="form-label" style="margin-top:12px;">Preço de referência (R$)</label>
+      <input id="newProductPrice" type="number" step="0.01" min="0" class="form-input" placeholder="Ex: 89.90" />
+    </div>
+    <div class="modal-footer">
+      <button class="btn-secondary" onclick="closeAddProductModal()">Cancelar</button>
+      <button class="btn-primary" onclick="saveNewProduct()">Salvar</button>
+    </div>
+  </div>
+</div>
+
+
+<!-- ════════════════════════════════════════════
+     MODAL: Detalhes do Fornecedor
+════════════════════════════════════════════ -->
+<div id="supplierModal" class="modal-overlay" style="display:none;" onclick="closeSupplierModal(event)">
+  <div class="modal-card modal-wide">
+    <div class="modal-header">
+      <h3 id="modalSupplierName">Detalhes do Fornecedor</h3>
+      <button class="modal-close" onclick="closeSupplierModal()">✕</button>
+    </div>
+    <div id="modalSupplierBody" class="modal-body"></div>
+  </div>
+</div>
+
+
+<script src="app.js"></script>
+</body>
+</html>
