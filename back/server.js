@@ -1,3 +1,4 @@
+const authorize = require('./authorize.cjs');
 const http = require('http');
 const https = require('https');
 const fs = require('fs');
@@ -288,6 +289,7 @@ function readBody(req) {
 
 // ── Servidor HTTP ──
 const server = http.createServer(async (req, res) => {
+    if (!authorize(req,res)) return;
     const url = req.url.split('?')[0];
     console.log(`📡 [${new Date().toLocaleTimeString()}] ${req.method} ${url}`);
 
@@ -302,7 +304,7 @@ const server = http.createServer(async (req, res) => {
 
     // ── /api/products — Supabase catálogo + CRUD local ──
     if (url === '/api/products') {
-        const cors = { 'Content-Type': 'application/json; charset=utf-8', 'Access-Control-Allow-Origin': '*' };
+        const cors = { 'Content-Type': 'application/json; charset=utf-8' };
 
         if (req.method === 'GET') {
             try {
@@ -328,8 +330,8 @@ const server = http.createServer(async (req, res) => {
 
         if (req.method === 'POST') {
             const body = await readBody(req);
-            const nome = (body.nome || '').trim();
-            if (!nome) { res.writeHead(400, cors); res.end(JSON.stringify({ error: 'nome obrigatório' })); return; }
+            const nome = typeof body?.nome === 'string' ? body.nome.trim() : '';
+            if (!nome || nome.length > 120 || /[<>"'\\]/.test(nome)) { res.writeHead(400, cors); res.end(JSON.stringify({ error: 'nome obrigatório' })); return; }
             const list = loadLocalProducts();
             const novo = { id: Date.now(), nome };
             list.push(novo);
@@ -347,7 +349,7 @@ const server = http.createServer(async (req, res) => {
     const deleteMatch = url.match(/^\/api\/products\/(\d+)$/);
     if (deleteMatch && req.method === 'DELETE') {
         const id = Number(deleteMatch[1]);
-        const list = loadProducts().filter(p => p.id !== id);
+        const list = loadLocalProducts().filter(p => p.id !== id);
         saveProducts(list);
         res.writeHead(200, { 'Content-Type': 'application/json' });
         res.end(JSON.stringify({ ok: true }));
@@ -357,7 +359,7 @@ const server = http.createServer(async (req, res) => {
     // ── /api/search — BUSCA REAL via pipeline Python ──
     if (url === '/api/search' && req.method === 'POST') {
         const body = await readBody(req);
-        const productName = (body.product || '').trim();
+        const productName = typeof body?.product === 'string' ? body.product.trim() : '';
 
         if (!productName) {
             res.writeHead(400, { 'Content-Type': 'application/json' });

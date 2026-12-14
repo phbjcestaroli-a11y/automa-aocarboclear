@@ -1,5 +1,13 @@
 # Carbo Clear • Pesquisa de fornecedores
 
+**🚧 Em desenvolvimento**
+
+[**Testar demonstração sem login →**](https://phbjcestaroli-a11y.github.io/phbjcestaroli-a11y/compras/)
+
+Teste a consulta com uma luva de proteção. O exemplo retorna três ofertas fictícias para comparar preços e estoque. A pesquisa externa e a integração com o catálogo ainda estão em desenvolvimento.
+
+![Demonstração com dados fictícios](demo.gif)
+
 Aplicação para comparar fornecedores de produtos industriais. A busca parte do nome de um produto, reúne resultados da web, remove duplicatas e organiza informações comerciais e contatos para revisão.
 
 ## Arquitetura
@@ -14,6 +22,8 @@ Aplicação para comparar fornecedores de produtos industriais. A busca parte do
 | `docs/architecture/` | Procedimentos de pesquisa e validação |
 
 ## Execução local
+
+A versão completa exige o usuário `admin` e uma senha forte em `APP_PASSWORD` no ambiente do processo Node.js. Sem a senha, as operações protegidas retornam HTTP 503. Use HTTPS em produção. A demonstração pública é independente desse servidor.
 
 Instale Node.js e Python 3. Na raiz, com o ambiente virtual ativo, execute os comandos abaixo.
 
@@ -39,3 +49,11 @@ python back/qa_test.py
 ```
 
 O teste gera `qa_report.json` localmente. Use credenciais de teste. O histórico do projeto registra exposição anterior de chaves. Revogue e substitua as credenciais afetadas antes de compartilhar o ambiente.
+
+## Testes automatizados
+
+Execute na raiz.
+
+```bash
+node --test back/authorize.test.cjs
+```

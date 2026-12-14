@@ -9,6 +9,7 @@ let userToken = "";
 document.addEventListener("DOMContentLoaded", async () => {
     await loadConfig();
     checkAuthSession();
+    await loadReferenceProducts();
 });
 
 // Carrega as variáveis de ambiente dinamicamente para evitar hardcoding
@@ -600,6 +601,7 @@ function switchTab(tabId) {
 }
 
 async function loadReferenceProducts() {
+    // Carrega o catálogo na abertura e ao atualizar a aba.
     const tbody = document.getElementById("productsTableBody");
     tbody.innerHTML = '<tr><td colspan="3" style="text-align: center; color: var(--text-muted); padding: 20px;">Carregando produtos...</td></tr>';
     
@@ -647,7 +649,7 @@ function renderReferenceProducts() {
         tbody.appendChild(tr);
     });
 
-    updateRefSearchEmpty();
+    updateChipsUI();
 }
 
 // ── Checkbox helpers (para tabela de produtos, mapear individual via checkbox) ──
@@ -684,10 +686,10 @@ function triggerProductSearch(productName) {
 // Ao marcar um checkbox na tabela, adiciona automaticamente como chip na seção de pesquisa
 function syncCheckboxesToChips() {
     const checked = Array.from(document.querySelectorAll(".ref-product-check:checked"));
-    // Remove todos os chips que vieram de checkbox
-    document.querySelectorAll(".product-chip[data-from-checkbox]").forEach(el => el.remove());
-    // Adiciona chip para cada produto checado
-    checked.forEach(cb => addChipFromCheckbox(cb.dataset.name, cb.dataset.id));
+    document.querySelectorAll(".ref-product-check").forEach(cb => {
+        if (!cb.checked) removeChip(cb.dataset.id);
+    });
+    checked.forEach(cb => addChip(cb.dataset.id, cb.dataset.name, true));
     updateChipsUI();
 }
 
@@ -719,7 +721,7 @@ function renderCatalogDropdown(query) {
         .slice(0, 50); // máximo 50 resultados
 
     if (matches.length === 0) {
-        dropdown.innerHTML = `<div class="catalog-dropdown-empty">Nenhum produto encontrado para "<strong>${query}</strong>"</div>`;
+        dropdown.textContent = "Nenhum produto encontrado para " + query;
         dropdown.style.display = "block";
         catalogDropdownIndex = -1;
         return;
@@ -857,7 +859,7 @@ function updateChipsUI() {
 
 // Fecha dropdown ao clicar fora
 document.addEventListener("click", function(e) {
-    const wrapper = document.querySelector(".catalog-search-wrapper");
+    const wrapper = document.querySelector(".catalog-search-wrap");
     if (wrapper && !wrapper.contains(e.target)) {
         closeCatalogDropdown();
     }
@@ -962,23 +964,6 @@ async function handleRefSearch() {
     renderSuppliers(allSuppliers);
 }
 
-function triggerProductSearch(productName) {
-    const list = document.getElementById("productsList");
-    if (list) {
-        list.innerHTML = `
-            <div class="product-item" id="productItem0" style="display:flex;gap:10px;align-items:center;">
-                <input type="text" class="form-control product-input" placeholder="Ex: Bota de PVC cano longo bico composite eletricista CA 46877..." style="flex:1;" aria-label="Produto 1">
-                <button onclick="removeProductItem(0)" class="btn-icon" style="background:rgba(255,90,0,0.08);color:var(--accent-orange);border-color:rgba(255,90,0,0.2);padding:10px 14px;white-space:nowrap;" title="Remover produto">✕</button>
-            </div>
-        `;
-        productItemCount = 1;
-        const input = list.querySelector(".product-input");
-        if (input) input.value = productName;
-    }
-    switchTab("mapping");
-    handleSearchAll();
-}
-
 async function handleAddProduct(event) {
     event.preventDefault();
     const name = document.getElementById("prodName").value.trim();
@@ -1026,4 +1011,28 @@ function showEmptyState() {
             </div>
         `;
     }
+}
+
+function filterProductsTable(){
+    const term = document.getElementById('tableSearchInput').value.toLowerCase();
+    document.querySelectorAll('#productsTableBody tr').forEach(row => {
+        row.hidden = !row.textContent.toLowerCase().includes(term);
+    });
+}
+function openAddProductModal(){
+    document.getElementById('addProductModal').style.display = 'flex';
+}
+function closeAddProductModal(event){
+    const modal = document.getElementById('addProductModal');
+    if (!event || event.target === modal) modal.style.display = 'none';
+}
+async function saveNewProduct(){
+    const input = document.getElementById('newProductName');
+    const nome = input.value.trim();
+    if (!nome) return;
+    const response = await fetch('/api/products',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({nome})});
+    if (!response.ok) return alert('Não foi possível salvar o produto.');
+    input.value = '';
+    closeAddProductModal();
+    await loadReferenceProducts();
 }
