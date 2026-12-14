@@ -79,7 +79,7 @@ def parse_planilha(path):
 # ── Requisição ao Supabase ────────────────────────────────────────────────────
 def supabase_request(method, endpoint, body=None):
     if not SUPABASE_URL or not SUPABASE_KEY:
-        raise RuntimeError('Configure SUPABASE_URL e SUPABASE_SERVICE_KEY em backend/.env')
+        raise RuntimeError('Configure SUPABASE_URL e SUPABASE_SERVICE_KEY em back/.env')
     url = f"{SUPABASE_URL}/rest/v1/{endpoint}"
     headers = {
         'apikey': SUPABASE_KEY,

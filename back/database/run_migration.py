@@ -21,7 +21,7 @@ def run_migration():
     database = env.get('DB_NAME', 'postgres')
     port = int(env.get('DB_PORT', '5432'))
     if not all((host, user, password)):
-        raise RuntimeError('Configure DB_HOST, DB_USER e DB_PASSWORD em backend/.env')
+        raise RuntimeError('Configure DB_HOST, DB_USER e DB_PASSWORD em back/.env')
 
     print("📡 Conectando ao banco de dados Supabase via PostgreSQL...")
     try:

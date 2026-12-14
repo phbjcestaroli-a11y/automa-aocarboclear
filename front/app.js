@@ -126,8 +126,8 @@ async function handleLogin(event) {
 function enterDemoMode() {
     userToken = "demo-mode-token";
     localStorage.setItem("cc_auth_token", userToken);
-    localStorage.setItem("cc_auth_email", "admin@carboclear.com.br");
-    document.getElementById("userEmailBadge").innerText = "admin@carboclear.com.br (DEMO)";
+    localStorage.setItem("cc_auth_email", "demo@example.org");
+    document.getElementById("userEmailBadge").innerText = "demo@example.org (DEMO)";
     showScreen("dashboardScreen");
     showEmptyState();
 }
@@ -176,12 +176,12 @@ async function loadSuppliers() {
         if (suppliers.length === 0) {
             suppliers = [
                 {
-                    nome: "TexCon",
-                    razao_social: "TEXCON COMERCIAL DE EQUIPAMENTOS DE SEGURANCA LTDA",
-                    cnpj: "08.123.456/0001-99",
-                    site: "https://www.texcon.com.br",
-                    email: "vendas@texcon.com.br",
-                    telefone: "(11) 4004-1234",
+                    nome: "Fornecedor 1",
+                    razao_social: "Exemplo 1 Ltda",
+                    cnpj: "",
+                    site: "https://example.org",
+                    email: "contato1@example.org",
+                    telefone: "",
                     cidade: "São Paulo",
                     estado: "SP",
                     cnae_principal: "Comércio varejista de EPI",
@@ -189,15 +189,15 @@ async function loadSuppliers() {
                     preco_encontrado: 38.90,
                     score_final: 72,
                     status_ranking: "ATIVO_QUALIFICADO",
-                    justificativa: "EPI homologado com CA ativo. Empresa ativa cadastrada na Receita Federal e limpa na consulta PGFN de Dívida Ativa da União."
+                    justificativa: "Exemplo de classificação para demonstração.",
                 },
                 {
-                    nome: "GRANVILLE",
-                    razao_social: "GRANVILLE EPI & MULTIMARCAS LTDA",
-                    cnpj: "12.987.654/0001-22",
-                    site: "https://www.granville.com.br",
-                    email: "comercial@granville.com.br",
-                    telefone: "(19) 3232-9988",
+                    nome: "Fornecedor 2",
+                    razao_social: "Exemplo 2 Ltda",
+                    cnpj: "",
+                    site: "https://example.org",
+                    email: "contato2@example.org",
+                    telefone: "",
                     cidade: "Campinas",
                     estado: "SP",
                     cnae_principal: "Distribuição industrial de EPI",
@@ -205,15 +205,15 @@ async function loadSuppliers() {
                     preco_encontrado: 39.50,
                     score_final: 70,
                     status_ranking: "ATIVO_QUALIFICADO",
-                    justificativa: "Pontuação alta em conformidade fiscal e presença de múltiplos canais de comunicação ativa verificados por IA."
+                    justificativa: "Exemplo de classificação para demonstração.",
                 },
                 {
-                    nome: "DAIRIKI",
-                    razao_social: "DAIRIKI DISTRIBUIDORA DE EPI E UNIFORMES",
-                    cnpj: "45.112.233/0002-88",
-                    site: "https://www.dairiki.com.br",
-                    email: "contato@dairiki.com.br",
-                    telefone: "(11) 5656-7878",
+                    nome: "Fornecedor 3",
+                    razao_social: "Exemplo 3 Ltda",
+                    cnpj: "",
+                    site: "https://example.org",
+                    email: "contato3@example.org",
+                    telefone: "",
                     cidade: "Osasco",
                     estado: "SP",
                     cnae_principal: "Confecção de uniformes e EPI",
@@ -221,15 +221,15 @@ async function loadSuppliers() {
                     preco_encontrado: 41.20,
                     score_final: 50,
                     status_ranking: "ATIVO_QUALIFICADO",
-                    justificativa: "Apto no cadastro cadastral. Pontuação reduzida devido à falta de site institucional estruturado e menos contatos."
+                    justificativa: "Exemplo de classificação para demonstração.",
                 },
                 {
-                    nome: "Calfor",
-                    razao_social: "CALFOR LOGISTICA E DISTRIBUICAO LTDA",
-                    cnpj: "Não encontrado",
-                    site: "http://www.calfor.com.br",
-                    email: "Não encontrado",
-                    telefone: "Não encontrado",
+                    nome: "Fornecedor 4",
+                    razao_social: "Exemplo 4 Ltda",
+                    cnpj: "",
+                    site: "https://example.org",
+                    email: "contato4@example.org",
+                    telefone: "",
                     cidade: "Desconhecida",
                     estado: "Desconhecido",
                     cnae_principal: "Desconhecido",
@@ -237,7 +237,7 @@ async function loadSuppliers() {
                     preco_encontrado: null,
                     score_final: 0,
                     status_ranking: "DESCLASSIFIDADO",
-                    justificativa: "CNPJ inválido ou inativo. Sem dados cadastrais na Receita Federal, violando as regras fiscais do protocolo de compras da CARBO CLEAR."
+                    justificativa: "Exemplo de classificação para demonstração.",
                 }
             ];
         }
@@ -250,7 +250,7 @@ async function loadSuppliers() {
     }
 }
 
-// RENDERIZAÇÃO DINÂMICA COM DESIGN SYSTEM PREMIUM
+// RENDERIZAÇÃO DINÂMICA COM DESIGN SYSTEM PREMIUM (FOCO EM MENOR PREÇO)
 function renderSuppliers(suppliers) {
     const grid = document.getElementById("suppliersGrid");
     grid.innerHTML = "";
@@ -266,8 +266,20 @@ function renderSuppliers(suppliers) {
     let globalIdx = 0;
 
     Object.keys(grouped).forEach(prodName => {
-        // Ordena os fornecedores dentro de cada grupo por score final
-        grouped[prodName].sort((a, b) => (b.score_final || 0) - (a.score_final || 0));
+        // Ordena por disponibilidade e menor preço unitário (kit com qtd conhecida usa preco_unitario)
+        grouped[prodName].sort((a, b) => {
+            if (a.disponivel && !b.disponivel) return -1;
+            if (!a.disponivel && b.disponivel) return 1;
+
+            const priceA = a.preco_unitario ?? a.preco;
+            const priceB = b.preco_unitario ?? b.preco;
+
+            if (priceA !== null && priceB === null) return -1;
+            if (priceA === null && priceB !== null) return 1;
+            if (priceA === null && priceB === null) return 0;
+
+            return priceA - priceB;
+        });
 
         // Cria o cabeçalho do grupo
         const header = document.createElement("div");
@@ -276,91 +288,140 @@ function renderSuppliers(suppliers) {
             <div style="background:rgba(0,255,102,0.1); border-radius:8px; padding:8px; display:flex; align-items:center; justify-content:center;">
                 <svg viewBox="0 0 24 24" fill="none" stroke="var(--primary-emerald)" stroke-width="2" style="width:18px;height:18px;"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"></path><polyline points="3.27 6.96 12 12.01 20.73 6.96"></polyline><line x1="12" y1="22.08" x2="12" y2="12"></line></svg>
             </div>
-            <h3 style="color:var(--text-main); font-size:1.25rem; margin:0; font-family:var(--font-display);">${prodName}</h3>
-            <span style="background:rgba(255,255,255,0.05); border-radius:12px; padding:2px 8px; font-size:0.75rem; color:var(--text-muted); margin-left:auto;">${grouped[prodName].length} resultado(s)</span>
+            <h3 style="color:var(--text-main); font-size:1.25rem; margin:0; font-family:var(--font-display); text-wrap: balance;">${prodName}</h3>
+            <span style="background:rgba(0,255,102,0.12); border:1px solid rgba(0,255,102,0.25); border-radius:12px; padding:3px 10px; font-size:0.75rem; color:var(--primary-emerald); margin-left:auto; font-weight:700;">
+                🏷️ Top ${grouped[prodName].length} menor${grouped[prodName].length > 1 ? 'es preços' : ' preço'}
+            </span>
         `;
         grid.appendChild(header);
 
         grouped[prodName].forEach(s => {
-            const isDisqualified = s.status_ranking === "DESCLASSIFIDADO" || s.score_final === 0;
             const card = document.createElement("div");
-            card.className = `supplier-card glass-panel ${isDisqualified ? 'disqualified' : ''}`;
+            card.className = "supplier-card glass-panel";
             
             // Efeito de delay stagger nas transições
             card.style.opacity = "0";
             card.style.transform = "translateY(20px)";
             
-            // Links de contato
-            const emailLink = s.email ? \`mailto:\${s.email}?subject=Cotação%20de%20EPI%20-%20CARBO%20CLEAR\` : "#";
-            const cleanPhone = s.telefone ? s.telefone.replace(/\\D/g, "") : "";
-            const telLink = cleanPhone ? \`tel:\${cleanPhone}\` : "#";
-            
-            card.innerHTML = \`
+            // Links de contato e ver fonte
+            const emailLink = s.email ? `mailto:${s.email}?subject=Cotação%20de%20EPI%20-%20CARBO%20CLEAR` : "#";
+            const cleanPhone = s.telefone ? s.telefone.replace(/\D/g, "") : "";
+            const telLink = cleanPhone ? `tel:${cleanPhone}` : "#";
+            const sourceLink = s.link_fonte || s.site || "#";
+
+            // Lógica de preço: unitário vs kit com/sem quantidade conhecida
+            const fmtBRL = v => `R$&nbsp;<span style="font-size:1.65rem;font-weight:800;font-family:var(--font-mono,monospace);font-variant-numeric:tabular-nums;">${v.toFixed(2).replace('.', ',')}</span>`;
+            let priceLabel = "MENOR PREÇO";
+            let formattedPrice = "";
+            let kitInfoHtml = "";
+
+            if (s.tipo_preco === "kit" && s.quantidade_por_embalagem && s.quantidade_por_embalagem > 1 && s.preco_unitario !== null) {
+                priceLabel = "MENOR PREÇO / UNIDADE";
+                formattedPrice = fmtBRL(s.preco_unitario);
+                kitInfoHtml = `<div style="font-size:0.72rem;color:var(--text-muted);margin-top:4px;text-align:right;">🧺 Kit c/ ${s.quantidade_por_embalagem} un &mdash; R$&nbsp;${s.preco.toFixed(2).replace('.', ',')} total</div>`;
+            } else if (s.tipo_preco === "kit" && s.quantidade_por_embalagem !== 1) {
+                priceLabel = "PREÇO DO KIT";
+                formattedPrice = s.preco !== null
+                    ? fmtBRL(s.preco)
+                    : `<span style="font-size:1.05rem;font-weight:700;color:var(--accent-orange);">Sob Consulta</span>`;
+                kitInfoHtml = `<div style="font-size:0.72rem;color:var(--accent-orange);margin-top:4px;text-align:right;font-weight:600;">⚠️ Qtd. do kit não identificada</div>`;
+            } else {
+                formattedPrice = s.preco !== null
+                    ? fmtBRL(s.preco)
+                    : `<span style="font-size:1.05rem;font-weight:700;color:var(--accent-orange);">Sob Consulta</span>`;
+            }
+
+            // Badge de localização geográfica no ABC Paulista
+            let locationBadge = "";
+            if (s.abc_fisico) {
+                locationBadge = `<span class="status-tag" style="background: rgba(0,255,102,0.12); color: var(--primary-emerald); border: 1px solid rgba(0,255,102,0.25);">📍 Sede no ABC</span>`;
+            } else if (s.entrega_abc) {
+                locationBadge = `<span class="status-tag" style="background: rgba(0,229,255,0.12); color: var(--accent-blue); border: 1px solid rgba(0,229,255,0.25);">🚚 Entrega no ABC</span>`;
+            } else {
+                locationBadge = `<span class="status-tag" style="background: rgba(255,255,255,0.06); color: var(--text-muted); border: 1px solid rgba(255,255,255,0.1);">🌐 E-commerce</span>`;
+            }
+
+            // Badge de estoque
+            const stockBadge = s.disponivel
+                ? `<span class="status-tag" style="background: rgba(0,255,102,0.1); color: var(--primary-emerald); border: 1px solid rgba(0,255,102,0.15);">🟢 Em estoque</span>`
+                : `<span class="status-tag" style="background: rgba(255,90,0,0.1); color: var(--accent-orange); border: 1px solid rgba(255,90,0,0.15);">🟠 Sob consulta / Sob pedido</span>`;
+
+            card.innerHTML = `
                 <div style="display: flex; flex-direction: column; height: 100%; justify-content: space-between; flex-grow: 1;">
                     <div>
+                        <!-- Cabeçalho do Card: badges de status e preço grande -->
                         <div class="card-header" style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 16px;">
-                            <span class="status-tag" style="background: \${isDisqualified ? 'rgba(255,90,0,0.15)' : 'rgba(0,255,102,0.15)'}; color: \${isDisqualified ? 'var(--accent-orange)' : 'var(--primary-emerald)'};">
-                                \${isDisqualified ? 'Desclassificado' : 'Aprovado'}
-                            </span>
-                            <div class="score-badge">
-                                <span class="score-number">\${s.score_final || 0}</span>
-                                <span class="score-label">Score</span>
+                            <div style="display:flex; flex-direction:column; gap:6px; align-items:flex-start;">
+                                ${stockBadge}
+                                ${locationBadge}
+                            </div>
+                            <div style="text-align: right; display: flex; flex-direction: column; align-items: flex-end;">
+                                <span style="font-size: 0.65rem; text-transform: uppercase; color: var(--text-muted); font-weight: 700; letter-spacing: 0.5px; margin-bottom: 2px;">${priceLabel}</span>
+                                <div style="color: var(--text-main); font-weight: 800; display: flex; align-items: center; gap: 2px;">
+                                    ${formattedPrice}
+                                </div>
+                                ${kitInfoHtml}
                             </div>
                         </div>
                         
-                        <div class="supplier-details">
-                            <h3 class="supplier-name" style="margin: 0 0 8px 0; font-size: 1.2rem; min-height: 2.8rem; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; line-height: 1.4;">\${s.nome}</h3>
-                            \${s.rating ? \`
-                            <div style="display: flex; align-items: center; gap: 6px; font-size: 0.78rem; font-weight: 600; color: #ffca28; margin: 4px 0 8px 0; background: rgba(255,202,40,0.08); width: fit-content; padding: 2px 8px; border-radius: 4px; border: 1px solid rgba(255,202,40,0.15);">
-                                <span>⭐ \${parseFloat(s.rating).toFixed(1)}</span>
-                                <span style="color: var(--text-muted); font-weight: 400;">(\${s.rating_count || 0} avaliações no Maps)</span>
-                            </div>
-                            \` : ''}
-                            <span class="supplier-cnpj" style="font-size: 0.8rem; color: var(--text-muted); display: block; margin-bottom: 12px;">CNPJ: \${s.cnpj && s.cnpj !== "null" && s.cnpj !== "CNPJ não disponível" ? s.cnpj : '<span style="color:var(--accent-orange);">Não Identificado (Pendente de Validação)</span>'}</span>
+                        <!-- Detalhes do Fornecedor e Produto -->
+                        <div class="supplier-details" style="margin-top: 10px;">
+                            <!-- Nome do e-commerce / fornecedor -->
+                            <h3 class="supplier-name" style="margin: 0 0 4px 0; font-size: 1.25rem; font-weight: 700; color: var(--text-main); font-family: var(--font-display); text-wrap: balance;">
+                                ${s.fornecedor_nome}
+                            </h3>
                             
-                            <div class="supplier-contacts" style="display: flex; flex-direction: column; gap: 8px;">
-                                <div class="contact-item" style="display: flex; align-items: flex-start; gap: 8px; font-size: 0.82rem; color: var(--text-light);">
-                                    <svg viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" style="width: 14px; height: 14px; fill: none; flex-shrink: 0; margin-top: 2px;"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path><circle cx="12" cy="10" r="3"></circle></svg>
-                                    <span style="overflow: hidden; text-overflow: ellipsis; line-height: 1.4;">\${s.endereco_receita ? s.endereco_receita.slice(0, 70) : (s.cidade && s.cidade !== 'Desconhecido' ? \`\${s.cidade} - \${s.estado || 'SP'}\` : 'Endereço não disponível')}</span>
-                                </div>
-                                <div class="contact-item" style="display: flex; align-items: center; gap: 8px; font-size: 0.82rem; color: var(--text-light);">
+                            <!-- Título exato do produto anunciado no site -->
+                            <div style="font-size: 0.78rem; color: var(--text-muted); margin-bottom: 12px; font-style: italic; line-clamp: 2; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; line-height: 1.4;">
+                                📄 ${s.produto_nome || "Nome do produto não listado"}
+                            </div>
+                            
+                            <!-- Cidade / Estado -->
+                            <div style="display: flex; align-items: center; gap: 6px; font-size: 0.8rem; color: var(--text-light); margin-bottom: 12px;">
+                                <svg viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" style="width: 13px; height: 13px; fill: none; flex-shrink: 0;"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path><circle cx="12" cy="10" r="3"></circle></svg>
+                                <span>${s.cidade ? `${s.cidade} - ${s.estado || 'SP'}` : 'Venda Digital / Online'}</span>
+                            </div>
+
+                            <!-- Justificativa da IA -->
+                            <p style="font-size: 0.82rem; color: var(--text-muted); line-height: 1.5; margin: 0 0 16px 0; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden;">
+                                ${s.justificativa}
+                            </p>
+
+                            <!-- Dados de contato -->
+                            <div class="supplier-contacts" style="display: flex; flex-direction: column; gap: 8px; padding-top: 10px; border-top: 1px dashed rgba(255,255,255,0.06);">
+                                <div style="display: flex; align-items: center; gap: 8px; font-size: 0.82rem; color: var(--text-light);">
                                     <svg viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" style="width: 14px; height: 14px; fill: none; flex-shrink: 0;"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"></path><polyline points="22,6 12,13 2,6"></polyline></svg>
-                                    <span style="white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">\${s.email || "Sem e-mail"}</span>
+                                    <span style="white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">${s.email || "Sem e-mail comercial"}</span>
                                 </div>
-    
-                                \${s.link_fonte || s.site ? \`
-                                <div class="contact-item" style="margin-top: 4px; display: flex; align-items: center; gap: 8px; font-size: 0.82rem;">
-                                    <svg viewBox="0 0 24 24" fill="none" stroke="var(--accent-blue)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width: 14px; height: 14px; flex-shrink: 0;"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg>
-                                    <a href="\${s.link_fonte || s.site}" target="_blank" style="color:var(--accent-blue); text-decoration:none; font-weight:600; border-bottom:1px dashed var(--accent-blue);">Ver Fonte Original ↗</a>
-                                </div>
-                                \` : ''}
                             </div>
                         </div>
                     </div>
     
+                    <!-- Botões de Ação -->
                     <div style="display: flex; flex-direction: column; gap: 12px; margin-top: 20px;">
-                        \${s.best_review ? \`
-                        <div style="padding: 10px 12px; background: rgba(0,255,102,0.02); border-left: 3px solid var(--primary-emerald); border-radius: 4px; font-style: italic; font-size: 0.76rem; color: var(--text-muted); line-height: 1.4;">
-                            <strong style="color: var(--primary-emerald); font-style: normal; font-size: 0.68rem; display: block; text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 2px;">💬 Destaque no Google Maps:</strong> 
-                            "\${s.best_review.length > 110 ? s.best_review.slice(0, 110) + '...' : s.best_review}"
-                        </div>
-                        \` : ''}
-                        
                         <div style="display: flex; gap: 10px; align-items: stretch;">
-                            \${s.telefone ? \`
-                            <div style="display: flex; align-items: center; gap: 7px; padding: 0 14px; background: rgba(0,255,102,0.05); border: 1px solid rgba(0,255,102,0.2); border-radius: 8px; font-size: 0.88rem; font-weight: 700; font-family: var(--font-mono, monospace); color: var(--primary-emerald); white-space: nowrap; min-height: 44px;">
-                                <svg viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" style="width: 13px; height: 13px; fill: none; flex-shrink: 0; opacity: 0.7;"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"></path></svg>
-                                \${s.telefone.replace(/^\\+55\\s?/, "")}
-                            </div>
-                            \` : ''}
-                            <a href="\${emailLink}" class="btn-contact btn-email" style="flex: 1; text-align: center; text-decoration: none; display: flex; align-items: center; justify-content: center; gap: 7px; min-height: 44px; border-radius: 8px; font-weight: 600; font-family: var(--font-display); white-space: nowrap; background: \${s.email ? 'linear-gradient(135deg, #00c853, #00e676)' : 'rgba(255,255,255,0.04)'}; color: \${s.email ? '#051a09' : 'rgba(255,255,255,0.25)'}; border: 1px solid \${s.email ? 'transparent' : 'rgba(255,255,255,0.08)'}; cursor: \${s.email ? 'pointer' : 'default'}; transition: all 0.3s ease; font-size: 0.84rem; pointer-events: \${s.email ? 'auto' : 'none'}; box-shadow: \${s.email ? '0 2px 14px rgba(0,200,83,0.3)' : 'none'};">
+                            <!-- Botão Telefone (WhatsApp/Ligação) se disponível -->
+                            ${s.telefone ? `
+                            <a href="${telLink}" aria-label="Ligar para ${s.telefone}" style="display: flex; align-items: center; justify-content: center; padding: 0 14px; background: rgba(0,255,102,0.05); border: 1px solid rgba(0,255,102,0.2); border-radius: 8px; font-size: 0.84rem; font-weight: 700; font-family: var(--font-mono, monospace); font-variant-numeric: tabular-nums; color: var(--primary-emerald); text-decoration: none; white-space: nowrap; min-height: 44px; transition: all 0.2s ease;" onmouseover="this.style.background='rgba(0,255,102,0.1)'" onmouseout="this.style.background='rgba(0,255,102,0.05)'">
+                                <svg viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" style="width: 13px; height: 13px; fill: none; flex-shrink: 0; opacity: 0.7; margin-right: 4px;"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72(12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"></path></svg>
+                                ${s.telefone.replace(/^\+55\s?/, "")}
+                            </a>
+                            ` : ''}
+                            
+                            <!-- Botão Contatar por E-mail -->
+                            <a href="${emailLink}" class="btn-contact btn-email" style="flex: 1; text-align: center; text-decoration: none; display: flex; align-items: center; justify-content: center; gap: 7px; min-height: 44px; border-radius: 8px; font-weight: 600; font-family: var(--font-display); white-space: nowrap; background: ${s.email ? 'linear-gradient(135deg, #00c853, #00e676)' : 'rgba(255,255,255,0.04)'}; color: ${s.email ? '#051a09' : 'rgba(255,255,255,0.25)'}; border: 1px solid ${s.email ? 'transparent' : 'rgba(255,255,255,0.08)'}; cursor: ${s.email ? 'pointer' : 'default'}; transition: all 0.3s ease; font-size: 0.84rem; pointer-events: ${s.email ? 'auto' : 'none'}; box-shadow: ${s.email ? '0 2px 14px rgba(0,200,83,0.3)' : 'none'};" onmouseover="if('${s.email}') this.style.filter='brightness(1.1)';" onmouseout="this.style.filter='none';">
                                 <svg viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" style="width: 14px; height: 14px; fill: none; flex-shrink: 0;"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"></path><polyline points="22,6 12,13 2,6"></polyline></svg>
-                                \${s.email ? 'Contatar' : 'Sem E-mail'}
+                                ${s.email ? 'Contatar' : 'Sem E-mail'}
                             </a>
                         </div>
+
+                        <!-- Botão Acessar Oferta / Link Original (Sempre semanticamente uma tag <a>) -->
+                        <a href="${sourceLink}" target="_blank" style="display: flex; align-items: center; justify-content: center; width: 100%; min-height: 40px; background: rgba(0, 229, 255, 0.08); border: 1px solid rgba(0, 229, 255, 0.25); border-radius: 8px; color: var(--accent-blue); text-decoration: none; font-weight: 700; font-size: 0.85rem; transition: all 0.2s ease; font-family: var(--font-display);" onmouseover="this.style.background='rgba(0, 229, 255, 0.15)'" onmouseout="this.style.background='rgba(0, 229, 255, 0.08)'">
+                            Acessar Oferta ↗
+                        </a>
                     </div>
                 </div>
-            \`;
+            `;
             
             grid.appendChild(card);
             
@@ -479,17 +540,37 @@ async function handleSearchAll(event) {
     }));
 
     btn.disabled = false;
-    btn.innerHTML = "Mapear & Ranquear Todos";
+    btn.innerHTML = "Mapear Menores Preços";
 
-    // Ordena todos os fornecedores por score
-    allSuppliers.sort((a, b) => (b.score_final || 0) - (a.score_final || 0));
+    // Ordena todas as ofertas por disponibilidade e menor preço unitário
+    allSuppliers.sort((a, b) => {
+        if (a.disponivel && !b.disponivel) return -1;
+        if (!a.disponivel && b.disponivel) return 1;
+
+        const priceA = a.preco_unitario ?? a.preco;
+        const priceB = b.preco_unitario ?? b.preco;
+
+        if (priceA !== null && priceB === null) return -1;
+        if (priceA === null && priceB !== null) return 1;
+        if (priceA === null && priceB === null) return 0;
+
+        return priceA - priceB;
+    });
 
     if (allSuppliers.length === 0) {
-        grid.innerHTML = `<div style="grid-column:1/-1;text-align:center;padding:40px;color:var(--text-muted);">Nenhum fornecedor retornado pela API. Veja o log do terminal (node server.js).</div>`;
+        grid.innerHTML = `
+            <div style="grid-column:1/-1;text-align:center;padding:60px 20px;">
+                <div style="font-size:2.5rem;margin-bottom:16px;">🔍</div>
+                <h3 style="color:var(--text-main);margin-bottom:8px;font-family:var(--font-display);">Nenhum preço público encontrado</h3>
+                <p style="color:var(--text-muted);font-size:0.9rem;max-width:420px;margin:0 auto;line-height:1.6;">
+                    Os sites encontrados para <strong style="color:var(--accent-blue);">${products.join(', ')}</strong> exigem contato ou orçamento.<br><br>
+                    Tente ser mais específico — inclua o número <strong>CA</strong>, marca ou referência do produto.
+                </p>
+            </div>`;
     } else {
         if (sectionTitle) sectionTitle.innerHTML = `
             <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="var(--primary-emerald)" stroke-width="2"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg>
-            ${allSuppliers.length} fornecedores mapeados para ${products.length} produto(s)
+            Top 3 menores preços — ${products.length > 1 ? products.length + ' produto(s) pesquisados' : '"' + products[0] + '"'}
         `;
         renderSuppliers(allSuppliers);
     }
@@ -523,17 +604,7 @@ async function loadReferenceProducts() {
     tbody.innerHTML = '<tr><td colspan="3" style="text-align: center; color: var(--text-muted); padding: 20px;">Carregando produtos...</td></tr>';
     
     try {
-        const headers = {
-            "apikey": SUPABASE_KEY,
-            "Content-Type": "application/json"
-        };
-        if (userToken && userToken !== "demo-mode-token") {
-            headers["Authorization"] = `Bearer ${userToken}`;
-        }
-        const response = await fetch(`${SUPABASE_URL}/rest/v1/produtos_referencia?select=*&order=nome.asc`, {
-            method: "GET",
-            headers: headers
-        });
+        const response = await fetch('/api/products');
         if (response.ok) {
             referenceProducts = await response.json();
         }
@@ -828,10 +899,10 @@ async function handleRefSearch() {
             if (res.ok) {
                 const result = await res.json();
                 const suppliers = (result.ranking || []).map(s => ({ ...s, _produto: products[0] }));
-                document.getElementById("progressStatus0").innerHTML = `<span style="color:var(--primary-emerald);font-weight:600;">✓ ${suppliers.length} fornecedores</span>`;
+                document.getElementById("progressStatus0").innerHTML = `<span style="color:var(--primary-emerald);font-weight:600;">✓ ${suppliers.length} oferta(s) encontrada(s)</span>`;
                 statusBox.style.display = "none";
-                btn.disabled = false; btn.innerHTML = "Mapear & Ranquear Todos";
-                if (sectionTitle) sectionTitle.innerHTML = `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="var(--primary-emerald)" stroke-width="2"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg> ${suppliers.length} fornecedores para 1 produto`;
+                btn.disabled = false; btn.innerHTML = "Mapear Menores Preços";
+                if (sectionTitle) sectionTitle.innerHTML = `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="var(--primary-emerald)" stroke-width="2"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg> ${suppliers.length} oferta(s) mais barata(s) para o produto`;
                 renderSuppliers(suppliers);
             }
         } catch (err) {
@@ -840,10 +911,10 @@ async function handleRefSearch() {
         return;
     }
 
-    // ── Múltiplos produtos: busca cruzada ──
+    // ── Múltiplos produtos: busca paralela ──
     const progressNote = document.createElement("div");
     progressNote.style.cssText = "padding:12px 16px;border-radius:8px;border:1px solid rgba(0,229,255,0.2);background:rgba(0,229,255,0.04);margin-bottom:14px;font-size:0.84rem;color:var(--accent-blue);";
-    progressNote.innerHTML = `🔎 Verificando se algum fornecedor atende <strong>todos os ${products.length} itens</strong> simultaneamente...`;
+    progressNote.innerHTML = `🔎 Mapeando menores preços e estoque para os <strong>${products.length} produtos</strong> simultaneamente...`;
     progressBox.appendChild(progressNote);
 
     const allResultsByProduct = {};
@@ -866,7 +937,7 @@ async function handleRefSearch() {
             if (res.ok) {
                 const result = await res.json();
                 allResultsByProduct[product] = result.ranking || [];
-                document.getElementById(`progressStatus${i}`).innerHTML = `<span style="color:var(--primary-emerald);font-weight:600;">✓ ${allResultsByProduct[product].length} fornecedores</span>`;
+                document.getElementById(`progressStatus${i}`).innerHTML = `<span style="color:var(--primary-emerald);font-weight:600;">✓ ${allResultsByProduct[product].length} oferta(s) encontrada(s)</span>`;
             } else {
                 allResultsByProduct[product] = [];
                 document.getElementById(`progressStatus${i}`).innerHTML = `<span style="color:var(--accent-orange);">⚠️ Erro</span>`;
@@ -878,7 +949,7 @@ async function handleRefSearch() {
     }));
 
     statusBox.style.display = "none";
-    btn.disabled = false; btn.innerHTML = "Mapear & Ranquear Todos";
+    btn.disabled = false; btn.innerHTML = "Mapear Menores Preços";
 
     const allSuppliers = [];
     products.forEach(p => {
@@ -887,7 +958,7 @@ async function handleRefSearch() {
         });
     });
 
-    if (sectionTitle) sectionTitle.innerHTML = `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="var(--primary-emerald)" stroke-width="2"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg> Fornecedores Mapeados (${products.length} produto(s))`;
+    if (sectionTitle) sectionTitle.innerHTML = `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="var(--primary-emerald)" stroke-width="2"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg> Ofertas Mapeadas e Menores Preços Ordenados (${products.length} produto(s))`;
     renderSuppliers(allSuppliers);
 }
 
@@ -914,24 +985,14 @@ async function handleAddProduct(event) {
     if (!name) return;
     
     try {
-        const headers = {
-            "apikey": SUPABASE_KEY,
-            "Content-Type": "application/json",
-            "Prefer": "return=representation"
-        };
-        if (userToken && userToken !== "demo-mode-token") {
-            headers["Authorization"] = `Bearer ${userToken}`;
-        }
-        const response = await fetch(`${SUPABASE_URL}/rest/v1/produtos_referencia`, {
+        const response = await fetch('/api/products', {
             method: "POST",
-            headers: headers,
+            headers: { "Content-Type": "application/json" },
             body: JSON.stringify({ nome: name })
         });
         if (response.ok) {
-            const newProds = await response.json();
-            if (newProds && newProds.length > 0) {
-                referenceProducts.unshift(newProds[0]);
-            }
+            const novo = await response.json();
+            referenceProducts.unshift(novo);
         } else {
             referenceProducts.unshift({ id: Date.now(), nome: name });
         }
@@ -956,10 +1017,10 @@ function showEmptyState() {
                     <line x1="12" y1="8" x2="12" y2="12"></line>
                     <line x1="12" y1="16" x2="12.01" y2="16"></line>
                 </svg>
-                <div style="font-family: var(--font-display); font-size: 1.1rem; font-weight: 600; color: var(--text-light);">Nenhum fornecedor mapeado nesta sessão</div>
+                <div style="font-family: var(--font-display); font-size: 1.1rem; font-weight: 600; color: var(--text-light);">Nenhuma oferta mapeada nesta sessão</div>
                 <div style="font-size: 0.88rem; max-width: 400px; line-height: 1.5; color: var(--text-muted);">
                     Digite um ou mais produtos industriais de interesse no painel acima e clique em 
-                    <strong style="color: var(--primary-emerald);">"Mapear & Ranquear Todos"</strong> 
+                    <strong style="color: var(--primary-emerald);">"Mapear Menores Preços"</strong> 
                     para iniciar a busca inteligente automatizada.
                 </div>
             </div>
