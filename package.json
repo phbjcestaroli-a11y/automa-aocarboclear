@@ -1,6 +1,6 @@
 {
   "scripts": {
-    "start": "node backend/server.js",
+    "start": "node back/server.js",
     "test:qa": "python3 qa_test.py"
   },
   "dependencies": {

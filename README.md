@@ -1,35 +1,41 @@
-# Módulo de Fornecedores
+# Carbo Clear • Pesquisa de fornecedores
 
-Aplicação para pesquisar, validar e ranquear fornecedores de produtos industriais.
+Aplicação para comparar fornecedores de produtos industriais. A busca parte do nome de um produto, reúne resultados da web, remove duplicatas e organiza informações comerciais e contatos para revisão.
 
-## Estrutura
+## Arquitetura
 
-```text
-frontend/              interface estática
-backend/               API HTTP, pipeline e integrações
-backend/database/      esquema, seeds e utilitários do Supabase
-backend/tools/         etapas auxiliares de busca e validação
-data/                  dados locais versionáveis
-architecture/          POPs e documentação técnica
-.tmp/                  saídas temporárias (ignoradas pelo Git)
-```
+| Diretório | Função |
+| --- | --- |
+| `front/` | Interface em HTML, CSS e JavaScript |
+| `back/server.js` | Servidor HTTP em Node.js, catálogo e execução da pesquisa |
+| `back/pipeline.py` | Busca, leitura de páginas e classificação de resultados |
+| `back/tools/` | Utilitários de extração de contatos, validação de CNPJ e ranking |
+| `back/database/` | Esquema SQL e scripts de integração com Supabase |
+| `architecture/` | Procedimentos de pesquisa e validação |
 
-## Configuração local
+## Execução local
+
+Instale Node.js e Python 3. Na raiz, com o ambiente virtual ativo, execute os comandos abaixo.
 
 ```bash
-cp .env.example backend/.env
-npm install
+cp .env.example back/.env
+npm ci
+python -m pip install -r requirements.txt
 npm start
 ```
 
-Abra `http://localhost:3000`. Preencha `backend/.env` com as suas chaves antes de usar integrações externas. O arquivo real nunca deve ser enviado ao Git.
+Abra [localhost:3000](http://localhost:3000). A interface e a API usam a mesma origem. Para pesquisar, preencha `SERPER_API_KEY` e `OPENAI_API_KEY` em `back/.env`. O pipeline também aceita `JINA_API_KEY`.
 
-## Utilitários
+Para usar o catálogo remoto, configure `SUPABASE_URL` e `SUPABASE_KEY`. Consulte o esquema em `back/database/supabase_schema.sql` e teste a conexão com `python back/database/test_supabase.py`. A chave de serviço deve permanecer no servidor.
 
-- `python3 backend/import_produtos.py`: importa a planilha local para o Supabase.
-- `python3 backend/database/test_supabase.py`: testa a conexão REST.
-- `python3 qa_test.py`: executa a verificação end-to-end (requer o servidor em execução).
+## Verificação da interface
 
-## Segurança
+Com o servidor em execução, abra outro terminal no mesmo ambiente virtual.
 
-`SUPABASE_SERVICE_KEY`, senhas e chaves de APIs devem existir somente em `backend/.env`. Como chaves já foram encontradas no histórico local de código, revogue-as/regenere-as no respectivo provedor antes de publicar o repositório.
+```bash
+python -m pip install playwright
+python -m playwright install chromium
+python qa_test.py
+```
+
+O teste gera `qa_report.json` localmente. Use credenciais de teste. O histórico do projeto registra exposição anterior de chaves. Revogue e substitua as credenciais afetadas antes de compartilhar o ambiente.

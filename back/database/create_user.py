@@ -18,7 +18,7 @@ if os.path.exists(env_path):
                 service_key = line.split("=", 1)[1].strip()
 
 if not service_key:
-    raise RuntimeError('Configure SUPABASE_SERVICE_KEY em backend/.env')
+    raise RuntimeError('Configure SUPABASE_SERVICE_KEY em back/.env')
 
 EMAIL = os.environ.get('ADMIN_EMAIL')
 SENHA = os.environ.get('ADMIN_PASSWORD')

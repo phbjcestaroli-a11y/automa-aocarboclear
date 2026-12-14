@@ -5,7 +5,7 @@ const path = require('path');
 const { spawn } = require('child_process');
 
 const PORT = 3000;
-const FRONTEND_DIR = path.join(__dirname, '../frontend');
+const FRONTEND_DIR = path.join(__dirname, '../front');
 const PIPELINE_SCRIPT = path.join(__dirname, 'pipeline.py');
 
 // ── Carrega .env dinâmicamente ──
@@ -30,7 +30,7 @@ function runPipeline(productName) {
         let stdout = '';
         let stderr = '';
 
-        const proc = spawn('python3', [PIPELINE_SCRIPT, productName], {
+        const proc = spawn(process.platform === 'win32' ? 'python' : 'python3', [PIPELINE_SCRIPT, productName], {
             cwd: __dirname,
             env: { ...process.env, PYTHONUNBUFFERED: '1' }
         });
@@ -393,7 +393,7 @@ const server = http.createServer(async (req, res) => {
         return;
     }
 
-    // ── Servir arquivos estáticos do frontend/ ──
+    // ── Servir arquivos estáticos do front/ ──
     let filePath = (url === '/' || url === '')
         ? path.join(FRONTEND_DIR, 'index.html')
         : path.join(FRONTEND_DIR, url);

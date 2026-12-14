@@ -11,7 +11,7 @@ node_modules/
 __pycache__/
 *.py[cod]
 .tmp/
-backend/.tmp/
+back/.tmp/
 
 # Local OS/editor metadata
 .DS_Store
@@ -28,3 +28,7 @@ test-results/
 # Local reference material (may contain business data)
 *.pdf
 *.xls
+
+.venv/
+*.bak
+*.xlsx

@@ -1,2 +1,2 @@
-# Required only for backend/database/run_migration.py
+# Required only for back/database/run_migration.py
 pg8000
