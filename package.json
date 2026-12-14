@@ -1,7 +1,7 @@
 {
   "scripts": {
     "start": "node back/server.js",
-    "test:qa": "python3 qa_test.py"
+    "test:qa": "python3 back/qa_test.py"
   },
   "dependencies": {
     "playwright": "^1.60.0"

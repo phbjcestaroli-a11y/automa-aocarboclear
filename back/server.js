@@ -192,7 +192,7 @@ async function saveToSupabase(productName, rankedSuppliers) {
 }
 
 // ── Produtos: Supabase (catálogo) + local (adições manuais) ──
-const DATA_DIR  = path.join(__dirname, '../data');
+const DATA_DIR  = path.join(__dirname, 'data');
 const PROD_FILE = path.join(DATA_DIR, 'produtos.json');
 
 function loadLocalProducts() {
@@ -398,6 +398,10 @@ const server = http.createServer(async (req, res) => {
         ? path.join(FRONTEND_DIR, 'index.html')
         : path.join(FRONTEND_DIR, url);
 
+    if (!filePath.startsWith(FRONTEND_DIR + path.sep)) {
+        res.writeHead(404);
+        return res.end();
+    }
     const ext = path.extname(filePath).toLowerCase();
     const contentType = MIME_TYPES[ext] || 'application/octet-stream';
 

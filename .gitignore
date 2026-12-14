@@ -32,3 +32,11 @@ test-results/
 .venv/
 *.bak
 *.xlsx
+
+# Arquivos locais e credenciais
+*.pem
+*.p12
+*.key
+*.log
+.env.*
+!.env.example

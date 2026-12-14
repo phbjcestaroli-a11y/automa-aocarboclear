@@ -26,9 +26,6 @@ if not EMAIL or not SENHA:
     raise RuntimeError('Defina ADMIN_EMAIL e ADMIN_PASSWORD no terminal antes de executar este script.')
 
 print(f"📡 Criando usuário de acesso no Supabase Auth...")
-print(f"   URL: {supabase_url}")
-print(f"   Usuário: {EMAIL}")
-print(f"   Senha: {SENHA}")
 print()
 
 payload = json.dumps({
@@ -53,24 +50,13 @@ try:
         body = response.read().decode("utf-8")
         result = json.loads(body)
         print(f"✅ Usuário criado com sucesso!")
-        print(f"   ID: {result.get('id', 'N/A')}")
-        print(f"   Email: {result.get('email', 'N/A')}")
         print()
-        print("🔑 CREDENCIAIS PARA USAR NO SISTEMA:")
-        print(f"   E-mail: {EMAIL}")
-        print(f"   Senha:  {SENHA}")
 except urllib.error.HTTPError as e:
     body = e.read().decode("utf-8")
     result = json.loads(body)
     if "already registered" in body or "already been registered" in body or e.code == 422:
-        print(f"ℹ️  O usuário '{EMAIL}' já existe no Supabase Auth!")
-        print()
-        print("🔑 CREDENCIAIS PARA USAR NO SISTEMA:")
-        print(f"   E-mail: {EMAIL}")
-        print(f"   Senha:  {SENHA}")
-        print()
-        print("   (Se a senha estiver diferente, use o modo Demonstração no sistema.)")
+        print("Usuário já cadastrado.")
     else:
-        print(f"❌ Erro HTTP {e.code}: {body}")
-except Exception as ex:
-    print(f"❌ Erro inesperado: {ex}")
+        raise SystemExit(f"Erro HTTP {e.code}") from None
+except Exception:
+    raise SystemExit("Falha ao cadastrar o usuário.") from None

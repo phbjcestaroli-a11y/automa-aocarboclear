@@ -126,8 +126,8 @@ async function handleLogin(event) {
 function enterDemoMode() {
     userToken = "demo-mode-token";
     localStorage.setItem("cc_auth_token", userToken);
-    localStorage.setItem("cc_auth_email", "admin@carboclear.com.br");
-    document.getElementById("userEmailBadge").innerText = "admin@carboclear.com.br (DEMO)";
+    localStorage.setItem("cc_auth_email", "demo@example.org");
+    document.getElementById("userEmailBadge").innerText = "demo@example.org (DEMO)";
     showScreen("dashboardScreen");
     showEmptyState();
 }
@@ -176,12 +176,12 @@ async function loadSuppliers() {
         if (suppliers.length === 0) {
             suppliers = [
                 {
-                    nome: "TexCon",
-                    razao_social: "TEXCON COMERCIAL DE EQUIPAMENTOS DE SEGURANCA LTDA",
-                    cnpj: "08.123.456/0001-99",
-                    site: "https://www.texcon.com.br",
-                    email: "vendas@texcon.com.br",
-                    telefone: "(11) 4004-1234",
+                    nome: "Fornecedor 1",
+                    razao_social: "Exemplo 1 Ltda",
+                    cnpj: "",
+                    site: "https://example.org",
+                    email: "contato1@example.org",
+                    telefone: "",
                     cidade: "São Paulo",
                     estado: "SP",
                     cnae_principal: "Comércio varejista de EPI",
@@ -189,15 +189,15 @@ async function loadSuppliers() {
                     preco_encontrado: 38.90,
                     score_final: 72,
                     status_ranking: "ATIVO_QUALIFICADO",
-                    justificativa: "EPI homologado com CA ativo. Empresa ativa cadastrada na Receita Federal e limpa na consulta PGFN de Dívida Ativa da União."
+                    justificativa: "Exemplo de classificação para demonstração.",
                 },
                 {
-                    nome: "GRANVILLE",
-                    razao_social: "GRANVILLE EPI & MULTIMARCAS LTDA",
-                    cnpj: "12.987.654/0001-22",
-                    site: "https://www.granville.com.br",
-                    email: "comercial@granville.com.br",
-                    telefone: "(19) 3232-9988",
+                    nome: "Fornecedor 2",
+                    razao_social: "Exemplo 2 Ltda",
+                    cnpj: "",
+                    site: "https://example.org",
+                    email: "contato2@example.org",
+                    telefone: "",
                     cidade: "Campinas",
                     estado: "SP",
                     cnae_principal: "Distribuição industrial de EPI",
@@ -205,15 +205,15 @@ async function loadSuppliers() {
                     preco_encontrado: 39.50,
                     score_final: 70,
                     status_ranking: "ATIVO_QUALIFICADO",
-                    justificativa: "Pontuação alta em conformidade fiscal e presença de múltiplos canais de comunicação ativa verificados por IA."
+                    justificativa: "Exemplo de classificação para demonstração.",
                 },
                 {
-                    nome: "DAIRIKI",
-                    razao_social: "DAIRIKI DISTRIBUIDORA DE EPI E UNIFORMES",
-                    cnpj: "45.112.233/0002-88",
-                    site: "https://www.dairiki.com.br",
-                    email: "contato@dairiki.com.br",
-                    telefone: "(11) 5656-7878",
+                    nome: "Fornecedor 3",
+                    razao_social: "Exemplo 3 Ltda",
+                    cnpj: "",
+                    site: "https://example.org",
+                    email: "contato3@example.org",
+                    telefone: "",
                     cidade: "Osasco",
                     estado: "SP",
                     cnae_principal: "Confecção de uniformes e EPI",
@@ -221,15 +221,15 @@ async function loadSuppliers() {
                     preco_encontrado: 41.20,
                     score_final: 50,
                     status_ranking: "ATIVO_QUALIFICADO",
-                    justificativa: "Apto no cadastro cadastral. Pontuação reduzida devido à falta de site institucional estruturado e menos contatos."
+                    justificativa: "Exemplo de classificação para demonstração.",
                 },
                 {
-                    nome: "Calfor",
-                    razao_social: "CALFOR LOGISTICA E DISTRIBUICAO LTDA",
-                    cnpj: "Não encontrado",
-                    site: "http://www.calfor.com.br",
-                    email: "Não encontrado",
-                    telefone: "Não encontrado",
+                    nome: "Fornecedor 4",
+                    razao_social: "Exemplo 4 Ltda",
+                    cnpj: "",
+                    site: "https://example.org",
+                    email: "contato4@example.org",
+                    telefone: "",
                     cidade: "Desconhecida",
                     estado: "Desconhecido",
                     cnae_principal: "Desconhecido",
@@ -237,7 +237,7 @@ async function loadSuppliers() {
                     preco_encontrado: null,
                     score_final: 0,
                     status_ranking: "DESCLASSIFIDADO",
-                    justificativa: "CNPJ inválido ou inativo. Sem dados cadastrais na Receita Federal, violando as regras fiscais do protocolo de compras da CARBO CLEAR."
+                    justificativa: "Exemplo de classificação para demonstração.",
                 }
             ];
         }

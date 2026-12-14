@@ -11,7 +11,7 @@ Aplicação para comparar fornecedores de produtos industriais. A busca parte do
 | `back/pipeline.py` | Busca, leitura de páginas e classificação de resultados |
 | `back/tools/` | Utilitários de extração de contatos, validação de CNPJ e ranking |
 | `back/database/` | Esquema SQL e scripts de integração com Supabase |
-| `architecture/` | Procedimentos de pesquisa e validação |
+| `docs/architecture/` | Procedimentos de pesquisa e validação |
 
 ## Execução local
 
@@ -35,7 +35,7 @@ Com o servidor em execução, abra outro terminal no mesmo ambiente virtual.
 ```bash
 python -m pip install playwright
 python -m playwright install chromium
-python qa_test.py
+python back/qa_test.py
 ```
 
 O teste gera `qa_report.json` localmente. Use credenciais de teste. O histórico do projeto registra exposição anterior de chaves. Revogue e substitua as credenciais afetadas antes de compartilhar o ambiente.
